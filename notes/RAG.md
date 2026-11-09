@@ -1,3 +1,11 @@
+> ### LM Parallelism
+>
+> - **Pipeline Parallelism:** Split layers between GPUs. Ex: GPU 1 → Layers 1–2; GPU 2 → Layers 3–4.
+> - **Tensor Parallelism:** Split each layer's weights. Ex: GPU 1 → 5K parameters; GPU 2 → Remaining 5K parameters.
+> - **Data Parallelism:** Replicate the complete model across GPUs. Ex: During high traffic, each GPU runs a model copy and handles different customer requests, increasing overall throughput.
+
+
+
 > ### What is Tokenization?
 > 
 > Breaks text into smaller units (**words, subwords, characters**) and converts them into numerical **Token IDs** for LLM processing.
