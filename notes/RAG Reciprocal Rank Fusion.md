@@ -1,27 +1,38 @@
 #### <mark>**RRF — Reciprocal Rank Fusion in RAG**</mark>
-It is a **rank-aggregation algorithm** used in **RAG** to combine results from multiple retrievers, such as **BM25** and **dense vector search**.
 
-#### **Why RRF?**
-**BM25** and **vector search** produce scores on different scales: **BM25:** `10–200`; **Cosine similarity:** `0.70–0.95`. 
-Therefore, their **raw scores cannot be directly compared**.
+- RRF is a <mark>**rank-aggregation algorithm**</mark>.
+- <mark>**Combines results from multiple retrievers**</mark>, such as **BM25** and **Dense Vector Search**.
+- Uses **ranks, not raw scores**.
+  - why? BM25 and vector search produce scores on different scales. Example: **BM25:** `10–200` vs **Cosine Similarity:** `0.70–0.95`.
 
-<mark> RRF ignores raw scores and uses only the **rank** of each document</mark>:
+**Formula**
 
 $$
 RRF(d) = \sum_{r \in R} \frac{1}{k + rank_r(d)}
 $$
 
-where **`k`** is typically **60**.
+**Real-world implementation**
 
-### Example
+```python
+from langchain_classic.retrievers import EnsembleRetriever
 
-Suppose a document ranks:
-- **#2** in **BM25**
-- **#5** in **Vector Search**
+retriever = EnsembleRetriever(
+    retrievers=[bm25_retriever, dense_retriever],  # BM25 + Vector
+    weights=[0.4, 0.6],                            # Retriever importance
+    c=60                                           # RRF constant (k)
+)
+```
 
-**RRF score** would be:
+**Interview Follow-up: Hybrid Search and RRF**
 
-$$RRF(d) = \frac{1}{60 + 2} + \frac{1}{60 + 5} = \frac{1}{62} + \frac{1}{65} \approx 0.0315$$
+**Q: A product name ranks #1 in BM25 but is missing from dense search. Why might it not appear in the final top 5?**
 
+Example:
+- Product          (BM25 rank 1 only): 1/61 = 0.0164
+- Another document (rank 50 in both) : 2/110 = 0.0182
+
+**Solution:**
+Increase BM25 weight for exact-match queries or retrieve more candidates before reranking.
+weights=[0.7, 0.3],                            # Retriever importance
 
 https://jai92xi.github.io/AIBrainBox/?id=XI-00024
